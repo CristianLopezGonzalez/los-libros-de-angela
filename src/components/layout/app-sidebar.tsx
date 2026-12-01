@@ -15,7 +15,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { LogoTile, useLogoVariant } from "@/components/brand/logo"
+import { Logo } from "@/components/brand/logo"
 import { useCategories } from "@/lib/categories"
 import { useAppMode, type AppMode } from "@/lib/app-mode"
 import { useReservationRules } from "@/lib/reservations"
@@ -54,13 +54,12 @@ function NavItem({ to, label, Icon, exact = false, state }: NavItemProps) {
 
 function BrandLink() {
   const { isMobile, setOpenMobile } = useSidebar()
-  const logo = useLogoVariant()
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <SidebarMenuButton asChild size="lg" tooltip="Inicio" className="h-12 rounded-[12px] hover:bg-foreground/[0.06]">
           <NavLink to="/" onClick={() => isMobile && setOpenMobile(false)} aria-label="Inicio: Los libros de Angela">
-            <LogoTile variant={logo} />
+            <Logo className="rounded-[9px] shadow-[0_1px_2px_rgb(0_0_0/0.15)]" />
             <span className="truncate text-[15px] font-semibold tracking-[-0.01em]">Los libros de Angela</span>
           </NavLink>
         </SidebarMenuButton>

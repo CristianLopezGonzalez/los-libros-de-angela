@@ -4,7 +4,6 @@ import { AppSidebar } from "@/components/layout/app-sidebar"
 import { MobileMenuButton } from "@/components/layout/mobile-menu-button"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SidebarProvider } from "@/components/ui/sidebar"
-import { LogoVariantSwitcher } from "@/components/brand/logo"
 import { Toaster } from "@/components/ui/sonner"
 import { useAppMode, useModeSkin } from "@/lib/app-mode"
 import { readSidebarOpen } from "@/lib/sidebar-state"
@@ -39,8 +38,6 @@ function SignedInLayout() {
       <SiteFooter mode={mode} />
       <ScrollRestoration />
       <Toaster />
-      {/* TEMPORAL: elegir logo */}
-      <LogoVariantSwitcher />
     </SidebarProvider>
   )
 }
