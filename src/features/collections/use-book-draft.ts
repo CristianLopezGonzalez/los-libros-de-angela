@@ -4,11 +4,10 @@ import { toast } from "sonner"
 import type { Category } from "@/lib/categories"
 import { MAX_PHOTOS, type Book } from "@/lib/data"
 import { resizeBookPhoto } from "@/lib/image"
-import { newId } from "@/lib/local-store"
 import { normalizeUrl, parseUrl } from "@/lib/stores"
+import { newId } from "@/lib/utils"
 
 /** Lo que rellena el formulario. El id lo pone quien lo usa; el resto del libro se conserva al editar. */
-export const NO_SPACE = "No queda espacio para guardar más fotos. Quita alguna foto o algún libro y vuelve a probar."
 
 export type BookInput = Pick<Book, "collectionId" | "title" | "author" | "photos" | "links" | "note">
 

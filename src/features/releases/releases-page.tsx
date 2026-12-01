@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { PageHeader } from "@/components/common/page-header"
 import { PillButton } from "@/components/common/pill-button"
 import { StoreLink } from "@/components/common/store-link"
-import { iconButton } from "@/features/admin/styles"
+import { iconButton } from "@/components/common/styles"
 import { ReleaseDialog, type ReleaseInput } from "@/features/releases/release-dialog"
 import { MoveToWishesButton } from "@/features/releases/move-to-wishes"
 import { OwnedButton } from "@/features/shelf/owned-button"
@@ -17,14 +17,11 @@ import type { ShelfEntry } from "@/features/shelf/use-shelf"
 import { useShelf } from "@/features/shelf/use-shelf"
 import { coverSrc } from "@/lib/covers"
 import { useReleases, type Release } from "@/lib/data"
-import { daysFrom, MONTHS, parseDay, startOfToday } from "@/lib/dates"
-import { newId } from "@/lib/local-store"
+import { daysFrom, MONTHS, parseDay, startOfToday, longDate } from "@/lib/dates"
 import { useReservationRules } from "@/lib/reservations"
-import { cn } from "@/lib/utils"
+import { cn, newId } from "@/lib/utils"
 
-const NO_SPACE = "No queda espacio para guardar más portadas. Quita alguna salida con foto y vuelve a probar."
 const weekday = new Intl.DateTimeFormat("es-ES", { weekday: "short" })
-const longDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" })
 
 /** Cuánto falta, en palabras. */
 function countdown(days: number) {
@@ -89,18 +86,11 @@ export function ReleasesPage() {
 
   function save(input: ReleaseInput) {
     const current = editing
-    const ok =
-      current === "new"
-        ? setReleases((prev) => [...prev, { id: newId(), ...input }])
-        : setReleases((prev) => prev.map((r) => (current && r.id === current.id ? { ...r, ...input } : r)))
-    if (!ok) {
-      toast.error(NO_SPACE)
-      return false
-    }
+    if (current === "new") setReleases((prev) => [...prev, { id: newId(), ...input }])
+    else setReleases((prev) => prev.map((r) => (current && r.id === current.id ? { ...r, ...input } : r)))
     toast.success(current === "new" ? "Añadido al calendario" : "Cambios guardados", {
       description: `«${input.title}» · ${longDate.format(parseDay(input.date))}`,
     })
-    return true
   }
 
   function remove(r: Release) {

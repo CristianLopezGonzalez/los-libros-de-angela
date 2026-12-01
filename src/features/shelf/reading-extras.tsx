@@ -3,11 +3,11 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from "react"
 import { toast } from "sonner"
 
 import { PillButton } from "@/components/common/pill-button"
-import { iconButton } from "@/features/admin/styles"
+import { iconButton } from "@/components/common/styles"
 import { useShelf } from "@/features/shelf/use-shelf"
-import { readingOf, type Book, type ReadingNote } from "@/lib/data"
-import { newId } from "@/lib/local-store"
-import { cn } from "@/lib/utils"
+import { type Book, type ReadingNote } from "@/lib/data"
+import { cn, newId } from "@/lib/utils"
+import { readingOf } from "@/lib/reading"
 
 const noteDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" })
 const RATING_WORDS = ["", "No me gustó", "Regular", "Bien", "Muy bueno", "Imprescindible"]

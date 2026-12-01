@@ -3,6 +3,7 @@ import { toast } from "sonner"
 
 import { getAuth, subscribeAuth, type Session } from "@/lib/auth"
 import type { NotificationPrefs, Profile, Release, Reservation, SpecialDate } from "@/lib/data"
+import { createSaveQueue, same, uploadImage } from "@/lib/remote-sync"
 import { supabase } from "@/lib/supabase"
 
 /*
@@ -12,33 +13,6 @@ import { supabase } from "@/lib/supabase"
  */
 
 /* ───────── Piezas comunes ───────── */
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
-function explain(error: unknown) {
-  const message = (error as { message?: string })?.message ?? ""
-  if (message.includes("row-level security") || message.includes("permission")) return "No tienes permiso para hacer este cambio."
-  return "No se ha podido guardar el cambio. Revisa la conexión y vuelve a probar."
-}
-
-let queue: Promise<unknown> = Promise.resolve()
-function enqueue(task: () => Promise<void>, onError: () => Promise<void> | void) {
-  queue = queue.then(task).catch(async (error) => {
-    toast.error(explain(error))
-    await onError()
-  })
-}
-
-/** Sube una imagen nueva (data URL) a Storage y devuelve su URL pública. Las URL que ya existen se dejan igual. */
-export async function uploadImage(bucket: "book-photos" | "avatars", folder: string, src: string | null) {
-  if (!src || !src.startsWith("data:")) return src
-  const blob = await (await fetch(src)).blob()
-  const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`
-  const { error } = await supabase.storage.from(bucket).upload(path, blob, { contentType: blob.type, upsert: false })
-  if (error) throw error
-  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
-}
 
 /** Un almacén pequeño que se puede leer desde React y desde fuera. */
 function createStore<T>(initial: T) {
@@ -72,6 +46,7 @@ type TableSpec<T extends { id: string }, R extends { id: string }> = {
  */
 function createRemoteTable<T extends { id: string }, R extends { id: string }>(spec: TableSpec<T, R>) {
   const store = createStore<T[]>([])
+  const saves = createSaveQueue(() => reload())
 
   async function reload() {
     const auth = getAuth()
@@ -84,12 +59,12 @@ function createRemoteTable<T extends { id: string }, R extends { id: string }>(s
     store.set((data ?? []).map(spec.fromRow))
   }
 
-  function setList(update: T[] | ((prev: T[]) => T[])): boolean {
+  function setList(update: T[] | ((prev: T[]) => T[])) {
     const prev = store.get()
     const next = typeof update === "function" ? update(prev) : update
-    if (next === prev) return true
+    if (next === prev) return
     store.set(next)
-    enqueue(async () => {
+    saves.add(async () => {
       const removed = prev.filter((p) => !next.some((n) => n.id === p.id)).map((p) => p.id)
       const changed = next.filter((n) => !same(prev.find((p) => p.id === n.id), n))
       if (removed.length) {
@@ -104,8 +79,7 @@ function createRemoteTable<T extends { id: string }, R extends { id: string }>(s
         const saved = rows.map(spec.fromRow)
         store.set(store.get().map((item) => saved.find((s) => s.id === item.id) ?? item))
       }
-    }, reload)
-    return true
+    })
   }
 
   const use = () => [useSyncExternalStore(store.subscribe, store.get), setList] as const
@@ -151,12 +125,14 @@ async function reloadGoals() {
   if (!error) goalsStore.set(Object.fromEntries((data ?? []).map((g) => [String(g.year), g.books])))
 }
 
+const goalSaves = createSaveQueue(() => reloadGoals())
+
 export function useReadingGoals() {
   const goals = useSyncExternalStore(goalsStore.subscribe, goalsStore.get)
   function setGoals(next: Record<string, number>) {
     const prev = goalsStore.get()
     goalsStore.set(next)
-    enqueue(async () => {
+    goalSaves.add(async () => {
       const changed = Object.entries(next).filter(([year, books]) => prev[year] !== books)
       if (changed.length) {
         const { error } = await supabase.from("reading_goals").upsert(changed.map(([year, books]) => ({ year: Number(year), books })))
@@ -167,7 +143,7 @@ export function useReadingGoals() {
         const { error } = await supabase.from("reading_goals").delete().in("year", removed)
         if (error) throw error
       }
-    }, reloadGoals)
+    })
   }
   return [goals, setGoals] as const
 }
@@ -177,7 +153,7 @@ export function useReadingGoals() {
 type ReservationRow = { id: string; book_id: string; user_id: string; reserved_at: string }
 const reservationsStore = createStore<Reservation[]>([])
 
-export async function reloadReservations() {
+async function reloadReservations() {
   if (getAuth().status !== "signedIn") return reservationsStore.set([])
   // La base de datos ya filtra: Angela solo recibe las suyas; la familia, todas (para marcar «Reservado»).
   const { data, error } = await supabase.from("reservations").select("id, book_id, user_id, reserved_at").order("reserved_at")
@@ -232,30 +208,30 @@ async function saveProfile(changes: Record<string, unknown>) {
   if (error) throw error
 }
 
+const profileSaves = createSaveQueue(() => reloadProfile())
+
 /** Perfil de quien ha entrado: nombre y foto se guardan en Supabase; el correo es el de la cuenta. */
 export function useProfile() {
   const state = useSyncExternalStore(profileStore.subscribe, profileStore.get)
   const profile: Profile = { name: state.name, email: state.email, photo: state.photo }
-  function setProfile(next: Profile): boolean {
+  function setProfile(next: Profile) {
     profileStore.set({ ...profileStore.get(), name: next.name, photo: next.photo })
-    enqueue(async () => {
+    profileSaves.add(async () => {
       const auth = getAuth()
       if (auth.status !== "signedIn") return
       const photo = await uploadImage("avatars", auth.session.userId, next.photo)
       await saveProfile({ name: next.name, photo_url: photo })
       profileStore.set({ ...profileStore.get(), photo })
-    }, reloadProfile)
-    return true
+    })
   }
   return [profile, setProfile] as const
 }
 
 export function useNotificationPrefs() {
   const state = useSyncExternalStore(profileStore.subscribe, profileStore.get)
-  function setPrefs(next: NotificationPrefs): boolean {
+  function setPrefs(next: NotificationPrefs) {
     profileStore.set({ ...profileStore.get(), prefs: next })
-    enqueue(() => saveProfile({ notification_prefs: next }), reloadProfile)
-    return true
+    profileSaves.add(() => saveProfile({ notification_prefs: next }))
   }
   return [state.prefs, setPrefs] as const
 }

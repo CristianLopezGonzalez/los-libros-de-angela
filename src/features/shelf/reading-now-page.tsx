@@ -10,11 +10,11 @@ import { ShelfGate } from "@/features/shelf/shelf-page"
 import { useShelf } from "@/features/shelf/use-shelf"
 import { useCategories } from "@/lib/categories"
 import { coverSrc } from "@/lib/covers"
-import { readingOf, useBooks, type Book } from "@/lib/data"
-import { percentOf } from "@/lib/reading"
+import { useBooks, type Book } from "@/lib/data"
+import { percentOf, readingOf } from "@/lib/reading"
 import { cn } from "@/lib/utils"
+import { dayMonth } from "@/lib/dates"
 
-const dayMonth = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" })
 
 /** Leyendo ahora: la «mesita de noche» de Angela. Un libro protagonista y formas rápidas de apuntar por dónde va. */
 export function ReadingNowPage() {

@@ -7,7 +7,6 @@ import { Field } from "@/components/common/form-field"
 import { PillButton } from "@/components/common/pill-button"
 import { Group, Row } from "@/components/common/settings-group"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
-import { clearAccountData } from "@/lib/data"
 import { signOut, useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 
@@ -32,7 +31,6 @@ function DeleteAccount() {
           toast.error(error.message.includes("angela_cannot_delete") ? "La cuenta de Angela no se puede borrar desde aquí." : error.message.includes("last_admin") ? "Eres el único administrador: nombra a otro antes de borrar tu cuenta." : "No se ha podido eliminar la cuenta. Vuelve a probar.")
           return
         }
-        clearAccountData()
         await signOut()
         toast.success("Cuenta eliminada", { description: "Tus datos y tus reservas se han borrado." })
       }}

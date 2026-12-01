@@ -3,6 +3,7 @@ import { toast } from "sonner"
 
 import { getAuth, subscribeAuth } from "@/lib/auth"
 import type { Book, Collection, Reading, ReadingNote } from "@/lib/data"
+import { createSaveQueue, same, uploadImage } from "@/lib/remote-sync"
 import { supabase } from "@/lib/supabase"
 
 /*
@@ -74,7 +75,7 @@ const toNoteRow = (bookId: string, n: ReadingNote): NoteRow => ({ id: n.id, book
 
 let loading: Promise<void> | null = null
 
-export function reloadCatalog() {
+function reloadCatalog() {
   loading ??= (async () => {
     try {
       const auth = getAuth()
@@ -158,23 +159,11 @@ if (typeof window !== "undefined") {
 /* ───────── Fotos ───────── */
 
 /** Sube las fotos nuevas (data URL) a Storage y devuelve las URL públicas, en el mismo orden. */
-async function uploadPhotos(bookId: string, photos: string[]) {
-  return Promise.all(
-    photos.map(async (src) => {
-      if (!src.startsWith("data:")) return src
-      const blob = await (await fetch(src)).blob()
-      const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"
-      const path = `${bookId}/${crypto.randomUUID()}.${ext}`
-      const { error } = await supabase.storage.from("book-photos").upload(path, blob, { contentType: blob.type, upsert: false })
-      if (error) throw error
-      return supabase.storage.from("book-photos").getPublicUrl(path).data.publicUrl
-    }),
-  )
-}
+const uploadPhotos = (bookId: string, photos: string[]) =>
+  Promise.all(photos.map(async (src) => (await uploadImage("book-photos", bookId, src)) ?? src))
 
 /* ───────── Guardar cambios de libros ───────── */
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const readingPart = (r: Reading | null | undefined) => (r ? { ...r, notes: undefined } : null)
 
 async function syncBook(prev: Book | undefined, next: Book | undefined) {
@@ -227,26 +216,13 @@ async function syncBook(prev: Book | undefined, next: Book | undefined) {
   }
 }
 
-function explainSaveError(error: unknown) {
-  const message = (error as { message?: string })?.message ?? ""
-  if (message.includes("book_reserved")) return "No se puede borrar porque alguien ya lo ha reservado."
-  if (message.includes("row-level security") || message.includes("permission")) return "No tienes permiso para hacer este cambio."
-  return "No se ha podido guardar el cambio. Revisa la conexión y vuelve a probar."
-}
+/** Si un guardado falla, se vuelve a cargar lo que hay en el servidor. */
+const saves = createSaveQueue(() => reloadCatalog())
 
-/** Cola: los cambios se mandan en orden, uno detrás de otro. */
-let queue: Promise<unknown> = Promise.resolve()
-function enqueue(task: () => Promise<void>) {
-  queue = queue.then(task).catch((error) => {
-    toast.error(explainSaveError(error))
-    return reloadCatalog()
-  })
-}
-
-function setBooks(update: Book[] | ((prev: Book[]) => Book[])): boolean {
+function setBooks(update: Book[] | ((prev: Book[]) => Book[])) {
   const prev = catalog.books
   const next = typeof update === "function" ? update(prev) : update
-  if (next === prev) return true
+  if (next === prev) return
   set({ books: next })
   const before = new Map(prev.map((b) => [b.id, b]))
   const after = new Map(next.map((b) => [b.id, b]))
@@ -254,9 +230,8 @@ function setBooks(update: Book[] | ((prev: Book[]) => Book[])): boolean {
   for (const id of ids) {
     const a = before.get(id)
     const b = after.get(id)
-    if (a !== b) enqueue(() => syncBook(a, b))
+    if (a !== b) saves.add(() => syncBook(a, b))
   }
-  return true
 }
 
 /**
@@ -264,7 +239,7 @@ function setBooks(update: Book[] | ((prev: Book[]) => Book[])): boolean {
  * la base de datos lo impide y Angela lo sabe antes de salir de la página.
  */
 export async function deleteBook(id: string): Promise<"deleted" | "reserved" | "error"> {
-  await queue
+  await saves.settled()
   const { error } = await supabase.from("books").delete().eq("id", id)
   if (error) return error.message.includes("book_reserved") ? "reserved" : "error"
   set({ books: catalog.books.filter((b) => b.id !== id) })
@@ -273,12 +248,12 @@ export async function deleteBook(id: string): Promise<"deleted" | "reserved" | "
 
 /* ───────── Guardar cambios de colecciones ───────── */
 
-function setCollections(update: Collection[] | ((prev: Collection[]) => Collection[])): boolean {
+function setCollections(update: Collection[] | ((prev: Collection[]) => Collection[])) {
   const prev = catalog.collections
   const next = typeof update === "function" ? update(prev) : update
-  if (next === prev) return true
+  if (next === prev) return
   set({ collections: next })
-  enqueue(async () => {
+  saves.add(async () => {
     const removed = prev.filter((c) => !next.some((n) => n.id === c.id)).map((c) => c.id)
     if (removed.length) {
       const { error } = await supabase.from("collections").delete().in("id", removed)
@@ -298,7 +273,6 @@ function setCollections(update: Collection[] | ((prev: Collection[]) => Collecti
     // Borrar una colección deja sus libros sin sección: se recarga para verlo igual que el servidor.
     if (removed.length) await reloadCatalog()
   })
-  return true
 }
 
 /* ───────── Hooks públicos ───────── */

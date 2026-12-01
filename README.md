@@ -15,7 +15,7 @@ Si el servidor de desarrollo da errores raros después de instalar una librería
 
 ## Tecnología
 
-React 19 + TypeScript, Vite, Tailwind CSS 4, shadcn/ui, React Router, Motion, Lucide, Sonner (avisos) y PWA (`vite-plugin-pwa`). Más adelante, Supabase para cuentas y datos.
+React 19 + TypeScript, Vite, Tailwind CSS 4, shadcn/ui, React Router, Motion, Lucide, Sonner (avisos), FullCalendar (vista de calendario) y PWA (`vite-plugin-pwa`). Cuentas, datos y fotos en **Supabase**; publicada en **Vercel**.
 
 ## Estructura
 
@@ -27,11 +27,17 @@ src/
   components/
     ui/                  componentes de shadcn/ui (generados: no editar salvo ajustes de estilo)
     layout/              piezas fijas de la página: menú lateral, botón de menú móvil, footer
-    common/              componentes reutilizables: botones, campos, diálogo de confirmación, portada...
+    common/              componentes reutilizables: botones, campos, diálogo de confirmación, portada, estilos compartidos...
+    brand/               el logo
   features/            Una carpeta por funcionalidad, con su página y sus secciones
-    home/  settings/  admin/  reservations/  collections/  info/  errors/
+    auth/  home/  collections/  reservations/  releases/  shelf/  settings/  admin/  info/  errors/
   hooks/               hooks genéricos (por ejemplo, saber si la pantalla es de móvil)
-  lib/                 lógica sin interfaz: datos, apariencia, validación, fechas, imágenes
+  lib/                 lógica sin interfaz: datos, sesión, lectura, apariencia, validación, fechas, imágenes
+supabase/
+  migrations/          esquema de la base de datos y sus reglas de seguridad (RLS), en orden
+  templates/           plantillas de los correos (confirmar cuenta, recuperar y cambio de contraseña)
+  config.jsonc         ajustes de Auth/Storage; los secretos van en supabase/.env (fuera de git)
+branding/              logo original (SVG) y su PNG grande; los tamaños de la web están en public/
 ```
 
 **Dónde va cada cosa nueva**
@@ -56,19 +62,25 @@ Siguen las guías oficiales de React ([react.dev/reference/rules](https://react.
 
 `npm run lint` comprueba las reglas de los hooks, las dependencias de los efectos y las claves de las listas.
 
-## Datos (modo de prueba)
+## Datos
 
-Hasta conectar Supabase, los datos viven en `localStorage`:
+Todo vive en Supabase. Las reglas de quién puede ver y cambiar qué están en la base de datos (RLS), no en las pantallas: la app no se fía del navegador.
 
-- `src/lib/local-store.ts`: almacén compartido entre componentes y pestañas (`useSyncExternalStore`).
-- `src/lib/data.ts`: un hook por futura tabla (`useProfile`, `useBooks`, `useReservations`, `useUsers`, `useSpecialDates`, `useCollections`...).
+- `src/lib/data.ts`: los tipos del modelo (`Book`, `Reading`, `Release`...) y los hooks que usan las pantallas (`useBooks`, `useReleases`, `useProfile`...).
+- `src/lib/remote-store.ts`: libros, colecciones, lecturas y notas. `src/lib/remote-lists.ts`: reservas, calendario, fechas especiales, retos y perfil. Las pantallas usan `[lista, setLista]`; cada cambio se ve al momento y se manda a Supabase solo lo que ha cambiado.
+- `src/lib/remote-sync.ts`: piezas comunes de esos almacenes (cola de guardado en orden, errores, subida de fotos).
+- `src/lib/auth.ts`: sesión, registro con invitación, contraseñas.
 - `src/lib/reservations.ts`: las reglas de las reservas en un único sitio (`useReservationRules`), incluida la de que Angela nunca ve qué está reservado.
-- En modo de prueba, el selector «Ver como: Familia y amigos / Angela» cambia quién está mirando.
+- `src/lib/reading.ts`: estados de lectura y progreso de la estantería.
 
-Para pasar a Supabase se sustituye la implementación de esos hooks; las pantallas no cambian.
+Cambios en la base de datos: una migración nueva en `supabase/migrations/` y `npx supabase db push --remote` (con `--dry-run` antes).
+
+## Publicación
+
+Cada `git push` a `main` se publica en Vercel (https://los-libros-de-angela.vercel.app). Las otras ramas tienen su vista previa. Las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` están en Vercel y, para desarrollo, en `.env.local` (fuera de git).
 
 ## Apariencia
 
-- Color principal y tema (claro, oscuro o automático) en `src/lib/appearance.ts`. `index.html` aplica lo guardado antes de pintar para que no haya parpadeo.
+- Color principal y tema (claro, oscuro o automático) en `src/lib/appearance.ts`. `public/theme-init.js` aplica lo guardado antes de pintar para que no haya parpadeo.
 - Tokens de color en `src/index.css`: `--brand` y `--brand-dark` por cada color, y variables `--glass-*` para el menú flotante.
-- Portadas en `public/covers/` (WebP 480×720, nombre = título), listadas en `src/lib/covers.ts`.
+- Portadas decorativas (inicio y pantalla de entrar) en Supabase Storage, bucket `decoracion/portadas` (WebP 480×720), listadas en `src/lib/covers.ts`.

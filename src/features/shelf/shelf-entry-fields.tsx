@@ -1,7 +1,8 @@
 import { Field } from "@/components/common/form-field"
 import { Segmented } from "@/components/common/segmented"
 import type { EntryValues } from "@/features/shelf/entry"
-import { READING_STATUS, type ReadingStatus } from "@/lib/data"
+import { type ReadingStatus } from "@/lib/data"
+import { READING_STATUS } from "@/lib/reading"
 
 /** Estados que se pueden elegir al meter un libro (Abandonado se pone después, desde su ficha). */
 const ENTRY_STATUS: { value: ReadingStatus; label: string }[] = (["pendiente", "leyendo", "leido"] as const).map((value) => ({

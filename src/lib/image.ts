@@ -9,7 +9,7 @@ function loadImage(src: string) {
 
 /**
  * Prepara una foto de libro: la reduce para que quepa en 720×1080 sin recortarla (JPEG).
- * Así ocupa poco en el almacén de prueba y se ve entera en la página del libro.
+ * Así ocupa poco al subirla y se ve entera en la página del libro.
  */
 export async function resizeBookPhoto(file: File): Promise<string> {
   const url = URL.createObjectURL(file)
@@ -30,12 +30,7 @@ export async function resizeBookPhoto(file: File): Promise<string> {
 export async function resizePhoto(file: File): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image()
-      i.onload = () => resolve(i)
-      i.onerror = reject
-      i.src = url
-    })
+    const img = await loadImage(url)
     const size = 256
     const side = Math.min(img.width, img.height)
     const canvas = document.createElement("canvas")

@@ -11,10 +11,11 @@ import { EmptyMark, StatusMark } from "@/features/shelf/status-mark"
 import { useShelf } from "@/features/shelf/use-shelf"
 import { useCategories } from "@/lib/categories"
 import { coverSrc } from "@/lib/covers"
-import { READING_STATUS, readingOf, useCatalogLoaded, type Book, type ReadingStatus } from "@/lib/data"
+import { useCatalogLoaded, type Book, type ReadingStatus } from "@/lib/data"
 import { PageLoading } from "@/components/common/page-loading"
 import { useReservationRules } from "@/lib/reservations"
 import { cn } from "@/lib/utils"
+import { READING_STATUS, readingOf } from "@/lib/reading"
 
 type Filter = "todos" | ReadingStatus
 type Sort = "recientes" | "titulo" | "autor"

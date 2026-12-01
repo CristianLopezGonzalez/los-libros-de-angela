@@ -11,8 +11,8 @@ import { NotesPanel, RatingReview } from "@/features/shelf/reading-extras"
 import { useShelf } from "@/features/shelf/use-shelf"
 import type { Category } from "@/lib/categories"
 import { coverSrc } from "@/lib/covers"
-import { bookUrl, READING_STATUS, readingOf, type Book, type Reading, type ReadingStatus } from "@/lib/data"
-import { percentOf } from "@/lib/reading"
+import { bookUrl, type Book, type Reading, type ReadingStatus } from "@/lib/data"
+import { percentOf, READING_STATUS, readingOf } from "@/lib/reading"
 import { cn } from "@/lib/utils"
 
 const STATUS_OPTIONS = (Object.keys(READING_STATUS) as ReadingStatus[]).map((value) => ({ value, label: READING_STATUS[value] }))

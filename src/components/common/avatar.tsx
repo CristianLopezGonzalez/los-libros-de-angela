@@ -1,5 +1,4 @@
-import { initials } from "@/lib/data"
-import { cn } from "@/lib/utils"
+import { cn, initials } from "@/lib/utils"
 
 type AvatarProps = { name: string; photo: string | null; className?: string }
 

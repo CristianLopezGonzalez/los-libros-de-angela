@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
-import { newBookId, READING_STATUS, updateReading, useBooks, useReleases, type Book, type Reading, type ReadingStatus, type Release } from "@/lib/data"
+import { useBooks, useReleases, type Book, type Reading, type ReadingStatus, type Release } from "@/lib/data"
+import { newId } from "@/lib/utils"
+import { READING_STATUS, updateReading } from "@/lib/reading"
 
-const NO_SPACE = "No se ha podido guardar: no queda espacio en este navegador."
 
 /** Lo que se pide al meter un libro en la estantería. */
 export type ShelfEntry = { pages: number; status: ReadingStatus; currentPage: number }
@@ -33,14 +34,14 @@ export function useShelf() {
   /** Un deseo pasa a la estantería. */
   function markBook(book: Book, entry: ShelfEntry) {
     const now = new Date().toISOString()
-    if (!setBooks((prev) => prev.map((b) => (b.id === book.id ? { ...b, ownedAt: now, reading: startReading(entry) } : b)))) return toast.error(NO_SPACE)
+    setBooks((prev) => prev.map((b) => (b.id === book.id ? { ...b, ownedAt: now, reading: startReading(entry) } : b)))
     done(book.title, true)
   }
 
   /** Una salida del calendario pasa a la estantería (libro sin colección) y sale del calendario. */
   function markRelease(release: Release, entry: ShelfEntry) {
     const book: Book = {
-      id: newBookId(release.title, books),
+      id: newId(),
       collectionId: "",
       title: release.title,
       author: release.author,
@@ -50,7 +51,7 @@ export function useShelf() {
       ownedAt: new Date().toISOString(),
       reading: startReading(entry),
     }
-    if (!setBooks((prev) => [...prev, book])) return toast.error(NO_SPACE)
+    setBooks((prev) => [...prev, book])
     setReleases((prev) => prev.filter((r) => r.id !== release.id))
     done(release.title, false)
   }
@@ -58,7 +59,7 @@ export function useShelf() {
   /** Añadir un libro directamente a la estantería. */
   function addDirect(input: DirectBook) {
     const book: Book = {
-      id: newBookId(input.title, books),
+      id: newId(),
       collectionId: "",
       title: input.title,
       author: input.author,
@@ -68,12 +69,8 @@ export function useShelf() {
       ownedAt: new Date().toISOString(),
       reading: startReading(input),
     }
-    if (!setBooks((prev) => [...prev, book])) {
-      toast.error(NO_SPACE)
-      return false
-    }
+    setBooks((prev) => [...prev, book])
     toast.success("Añadido a tu estantería", { description: `«${book.title}»` })
-    return true
   }
 
   /**

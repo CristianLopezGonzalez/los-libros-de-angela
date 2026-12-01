@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { BookForm } from "@/features/collections/book-form"
-import { NO_SPACE, type BookInput } from "@/features/collections/use-book-draft"
+import type { BookInput } from "@/features/collections/use-book-draft"
 import { BackLink, BookView } from "@/features/collections/book-view"
 import { useCategories, type Category } from "@/lib/categories"
 import { coverSrc } from "@/lib/covers"
@@ -42,7 +42,7 @@ function BookPage({ book, collection, categories }: BookPageProps) {
 
   function save(input: BookInput) {
     const updated: Book = { ...book, ...input }
-    if (!setBooks((prev) => prev.map((b) => (b.id === book.id ? updated : b)))) return toast.error(NO_SPACE)
+    setBooks((prev) => prev.map((b) => (b.id === book.id ? updated : b)))
     setEditing(false)
     toast.success("Cambios guardados")
     if (updated.collectionId !== book.collectionId) navigate(bookUrl(updated, categories) ?? "/", { replace: true })

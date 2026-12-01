@@ -29,7 +29,7 @@ const STEPS = [
   { title: "¿Cómo lo llevas?", text: "Cuántas páginas tiene y en qué punto estás. Con las páginas calculamos tu progreso." },
 ] as const
 
-type Props = { open: boolean; session: string; onClose: () => void; onSave: (book: DirectBook) => boolean }
+type Props = { open: boolean; session: string; onClose: () => void; onSave: (book: DirectBook) => void }
 
 /** Añadir a la estantería un libro que no pasó por deseos, paso a paso: portada → título y autor → estado y páginas. */
 export function AddBookDialog({ open, session, onClose, onSave }: Props) {
@@ -94,7 +94,8 @@ function Wizard({ onClose, onSave }: Omit<Props, "open" | "session">) {
     setErrors(checked.errors)
     const first = Object.keys(checked.errors)[0]
     if (first) return focus(first)
-    if (onSave({ title: title.trim(), author: author.trim(), photo, pages: checked.pages, status: entry.status, currentPage: checked.current })) onClose()
+    onSave({ title: title.trim(), author: author.trim(), photo, pages: checked.pages, status: entry.status, currentPage: checked.current })
+    onClose()
   }
 
   const guard = (e: Event) => {

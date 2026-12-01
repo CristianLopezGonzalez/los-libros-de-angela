@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { useState, type FormEvent } from "react"
-import { toast } from "sonner"
 
 import { PillButton } from "@/components/common/pill-button"
 import {
@@ -16,10 +15,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { DetailsFields, LinksField, NoteField, PhotosField } from "@/features/collections/book-form"
-import { NO_SPACE, useBookDraft } from "@/features/collections/use-book-draft"
+import { useBookDraft } from "@/features/collections/use-book-draft"
 import type { Category } from "@/lib/categories"
-import { MAX_PHOTOS, newBookId, useBooks, type Book } from "@/lib/data"
-import { cn } from "@/lib/utils"
+import { MAX_PHOTOS, useBooks, type Book } from "@/lib/data"
+import { cn, newId } from "@/lib/utils"
 
 const STEPS = [
   { title: "Empieza por las fotos", text: `Hasta ${MAX_PHOTOS}: la portada y, si quieres, el lomo, los cantos o el interior. La primera es la que se ve en la colección.` },
@@ -50,7 +49,7 @@ export function CreateBookDialog({ open, session, onClose, ...rest }: CreateBook
 
 function Wizard({ collection, collections, onClose, onCreated }: Omit<CreateBookDialogProps, "open" | "session">) {
   const draft = useBookDraft(null, collection)
-  const [books, setBooks] = useBooks()
+  const [, setBooks] = useBooks()
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState<1 | -1>(1)
   const [confirmClose, setConfirmClose] = useState(false)
@@ -71,8 +70,8 @@ function Wizard({ collection, collections, onClose, onCreated }: Omit<CreateBook
     if (step === 1 && !draft.checkDetails()) return
     if (!last) return go(step + 1)
     if (!draft.checkLinks()) return
-    const book: Book = { id: newBookId(draft.title, books), ...draft.toInput() }
-    if (!setBooks((prev) => [...prev, book])) return toast.error(NO_SPACE)
+    const book: Book = { id: newId(), ...draft.toInput() }
+    setBooks((prev) => [...prev, book])
     onCreated(book)
   }
 

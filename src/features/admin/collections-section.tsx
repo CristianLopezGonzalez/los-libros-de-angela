@@ -7,9 +7,9 @@ import { PillButton } from "@/components/common/pill-button"
 import { Group } from "@/components/common/settings-group"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { COLLECTION_ICONS } from "@/lib/categories"
-import { slugify, useCollections } from "@/lib/data"
-import { newId } from "@/lib/local-store"
-import { selectClass, iconButton } from "@/features/admin/styles"
+import { useCollections } from "@/lib/data"
+import { selectClass, iconButton } from "@/components/common/styles"
+import { slugify, newId } from "@/lib/utils"
 
 /** Colecciones: renombrar, cambiar icono, reordenar, borrar y añadir. */
 export function CollectionsSection() {

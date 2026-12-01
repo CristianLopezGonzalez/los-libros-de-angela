@@ -22,7 +22,7 @@ type ReleaseDialogProps = {
   /** Cambia cada vez que se abre, para empezar con los datos correctos. */
   session: string
   onClose: () => void
-  onSave: (input: ReleaseInput) => boolean
+  onSave: (input: ReleaseInput) => void
 }
 
 /** Añadir o editar una salida del calendario: portada, título, autor, fecha y enlace. */
@@ -74,8 +74,8 @@ function ReleaseForm({ release, initialDate, onClose, onSave }: Omit<ReleaseDial
     setErrors(next)
     const first = (Object.keys(next) as (keyof Errors)[]).find((k) => next[k])
     if (first) return document.getElementById(`${uid}-${first}`)?.focus()
-    const ok = onSave({ title: title.trim(), author: author.trim(), date, photo, link: link.trim() ? normalizeUrl(link) : null })
-    if (ok) onClose()
+    onSave({ title: title.trim(), author: author.trim(), date, photo, link: link.trim() ? normalizeUrl(link) : null })
+    onClose()
   }
 
   return (

@@ -1,4 +1,9 @@
 
+/** «3 de diciembre de 2026» */
+export const longDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" })
+/** «3 de diciembre» */
+export const dayMonth = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" })
+
 export const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 /** Medianoche de hoy. Se llama fuera del render (inicializador de useState) para mantener el render puro. */

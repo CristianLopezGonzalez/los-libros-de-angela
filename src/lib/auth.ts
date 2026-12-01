@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase"
  */
 
 export type Session = { userId: string; email: string; name: string; viewer: Viewer; role: "admin" | "familia" }
-export type AuthState = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; session: Session }
+type AuthState = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; session: Session }
 
 export const MIN_PASSWORD = 8
 
@@ -73,7 +73,6 @@ supabase.auth.onAuthStateChange((_event, authSession) => {
 export type Result = { ok: true } | { ok: false; error: string }
 
 const normalize = (email: string) => email.trim().toLowerCase()
-export const looksLikeEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 const appUrl = (path: string) => `${window.location.origin}${path}`
 
 /** Traduce los errores de Supabase a mensajes claros (sin revelar qué correos están invitados). */
@@ -162,7 +161,6 @@ export async function signOut(everywhere = false) {
   // En un dispositivo compartido no deben quedar restos de la sesión anterior.
   try {
     for (const k of Object.keys(sessionStorage)) if (k.startsWith("libros-nota-borrador:")) sessionStorage.removeItem(k)
-    localStorage.removeItem("libros-viewer")
   } catch {
     // sin almacenamiento: nada que limpiar
   }

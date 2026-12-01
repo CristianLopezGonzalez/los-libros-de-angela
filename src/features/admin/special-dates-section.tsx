@@ -7,9 +7,9 @@ import { PillButton } from "@/components/common/pill-button"
 import { Group } from "@/components/common/settings-group"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { useSpecialDates } from "@/lib/data"
-import { newId } from "@/lib/local-store"
-import { iconButton } from "@/features/admin/styles"
+import { iconButton } from "@/components/common/styles"
 import { MONTHS, startOfToday, daysUntil } from "@/lib/dates"
+import { newId } from "@/lib/utils"
 
 /** Fechas especiales que se repiten cada año, con cuenta atrás. */
 export function SpecialDatesSection() {

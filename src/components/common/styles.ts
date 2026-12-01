@@ -1,4 +1,4 @@
-
+/** Clases compartidas por varias secciones: desplegables nativos y botones de icono. */
 export const selectClass =
   "h-11 w-full rounded-[12px] border border-input bg-background px-3 text-[15px] outline-none transition-[border-color,box-shadow] duration-150 ease-out focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
 

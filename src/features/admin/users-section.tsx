@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { isEmail } from "@/lib/validation"
-import { selectClass, iconButton } from "@/features/admin/styles"
+import { selectClass, iconButton } from "@/components/common/styles"
 
 type Permission = "familia" | "admin" | "angela"
 type Person = { key: string; profileId: string | null; name: string; email: string; role: "admin" | "familia"; isAngela: boolean; pending: boolean; token?: string }

@@ -6,15 +6,16 @@ import { toast } from "sonner"
 import { Field } from "@/components/common/form-field"
 import { PillButton } from "@/components/common/pill-button"
 import { AuthLayout } from "@/features/auth/auth-layout"
-import { acceptInvitation, looksLikeEmail, MIN_PASSWORD, requestPasswordReset, setNewPassword, signIn, useAuth } from "@/lib/auth"
+import { acceptInvitation, MIN_PASSWORD, requestPasswordReset, setNewPassword, signIn, useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
+import { isEmail } from "@/lib/validation"
 
 /** Solo se vuelve a rutas internas de la app (nunca a otra web). */
 const safeReturn = (to: string | null) => (to && to.startsWith("/") && !to.startsWith("//") && !to.includes("\\") ? to : "/")
 
 const submitClass = "h-12 w-full text-[15px]"
 const emailProblem = (email: string) =>
-  !email.trim() ? "Escribe tu correo." : !looksLikeEmail(email) ? "Ese correo no parece completo. Revisa que lleve @ y un punto." : undefined
+  !email.trim() ? "Escribe tu correo." : !isEmail(email) ? "Ese correo no parece completo. Revisa que lleve @ y un punto." : undefined
 
 /* ───────── Entrar ───────── */
 

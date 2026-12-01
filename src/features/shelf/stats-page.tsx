@@ -5,17 +5,16 @@ import { PageHeader } from "@/components/common/page-header"
 import { ReadingDialog } from "@/features/shelf/reading-dialog"
 import { ShelfGate } from "@/features/shelf/shelf-page"
 import { EmptyMark, StatusMark } from "@/features/shelf/status-mark"
-import { STATUS_FILL } from "@/lib/reading"
+import { STATUS_FILL, READING_STATUS, readingOf } from "@/lib/reading"
 import { useShelf } from "@/features/shelf/use-shelf"
 import { useCategories } from "@/lib/categories"
 import { coverSrc } from "@/lib/covers"
-import { READING_STATUS, readingOf, useReadingGoals, type ReadingStatus } from "@/lib/data"
-import { MONTHS } from "@/lib/dates"
+import { useReadingGoals, type ReadingStatus } from "@/lib/data"
+import { MONTHS, dayMonth } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 import { PillButton } from "@/components/common/pill-button"
 
 const fmt = new Intl.NumberFormat("es-ES")
-const dayMonth = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" })
 const SHORT = MONTHS.map((m) => m.slice(0, 3))
 
 /** Estadísticas de lectura: el año contado en una frase, por meses y en portadas. */

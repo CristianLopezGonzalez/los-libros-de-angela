@@ -6,8 +6,8 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { PillButton } from "@/components/common/pill-button"
 import type { Category } from "@/lib/categories"
 import type { Book } from "@/lib/data"
+import { longDate } from "@/lib/dates"
 
-const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" })
 
 type ReservationCardProps = { book: Book; collection: Category | undefined; reservedAt: string; onCancel: () => void }
 
@@ -35,7 +35,7 @@ export function ReservationCard({ book, collection, reservedAt, onCancel }: Rese
           {book.author}
           {collection && ` · ${collection.label}`}
         </p>
-        <p className="mt-1 text-[14px] text-muted-foreground">Reservado el {dateFmt.format(new Date(reservedAt))}</p>
+        <p className="mt-1 text-[14px] text-muted-foreground">Reservado el {longDate.format(new Date(reservedAt))}</p>
         {book.ownedAt && (
           <p className="mt-2 inline-flex w-fit rounded-full bg-amber-500/12 px-3 py-1 text-[13px] font-medium text-amber-700 dark:text-amber-300">
             Angela ya lo tiene en su estantería

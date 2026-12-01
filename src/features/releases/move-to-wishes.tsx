@@ -5,15 +5,16 @@ import { toast } from "sonner"
 
 import { PillButton } from "@/components/common/pill-button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { selectClass } from "@/features/admin/styles"
+import { selectClass } from "@/components/common/styles"
 import { useCategories } from "@/lib/categories"
-import { bookUrl, newBookId, useBooks, useReleases, type Book, type Release } from "@/lib/data"
+import { bookUrl, useBooks, useReleases, type Book, type Release } from "@/lib/data"
+import { newId } from "@/lib/utils"
 
 /** «Pasar a deseos» (solo Angela, cuando la salida ya ha llegado): elige sección y la salida se convierte en un deseo. */
 export function MoveToWishesButton({ release }: { release: Release }) {
   const id = useId()
   const categories = useCategories()
-  const [books, setBooks] = useBooks()
+  const [, setBooks] = useBooks()
   const [, setReleases] = useReleases()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -22,7 +23,7 @@ export function MoveToWishesButton({ release }: { release: Release }) {
   function submit(e: FormEvent) {
     e.preventDefault()
     const book: Book = {
-      id: newBookId(release.title, books),
+      id: newId(),
       collectionId,
       title: release.title,
       author: release.author,
@@ -30,7 +31,7 @@ export function MoveToWishesButton({ release }: { release: Release }) {
       links: release.link ? [release.link] : [],
       note: null,
     }
-    if (!setBooks((prev) => [...prev, book])) return toast.error("No se ha podido guardar: no queda espacio en este navegador.")
+    setBooks((prev) => [...prev, book])
     setReleases((prev) => prev.filter((r) => r.id !== release.id))
     setOpen(false)
     const section = categories.find((c) => c.id === collectionId)
