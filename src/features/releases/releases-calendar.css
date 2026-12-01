@@ -1,0 +1,44 @@
+/* Paleta del tema "forma" de FullCalendar con los colores de la app:
+   sigue el color de acento, el modo claro/oscuro y la piel de la Estantería sin más código. */
+.calendario-salidas {
+  --fc-forma-primary: var(--primary);
+  --fc-forma-primary-over: color-mix(in oklab, var(--primary) 88%, black);
+  --fc-forma-primary-down: color-mix(in oklab, var(--primary) 78%, black);
+  --fc-forma-primary-foreground: var(--primary-foreground);
+
+  --fc-forma-event: color-mix(in oklab, var(--primary) 20%, var(--card));
+  --fc-forma-event-contrast: var(--foreground);
+  --fc-forma-background-event: var(--primary);
+  --fc-forma-highlight: color-mix(in oklab, var(--primary) 18%, transparent);
+
+  --fc-forma-background: var(--card);
+  --fc-forma-faint: color-mix(in oklab, var(--foreground) 3%, transparent);
+  --fc-forma-muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --fc-forma-strong: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --fc-forma-stronger: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --fc-forma-strongest: color-mix(in oklab, var(--foreground) 18%, transparent);
+
+  --fc-forma-foreground: var(--foreground);
+  --fc-forma-faint-foreground: var(--muted-foreground);
+  --fc-forma-muted-foreground: var(--muted-foreground);
+
+  --fc-forma-border: var(--border);
+  --fc-forma-muted-border: var(--border);
+  --fc-forma-strong-border: color-mix(in oklab, var(--foreground) 30%, transparent);
+
+  font-family: var(--font-sans);
+}
+
+/* "diciembre de 2026" → "Diciembre de 2026", como el resto de títulos de la app. */
+.calendario-salidas h2::first-letter,
+.calendario-salidas [role="heading"]::first-letter {
+  text-transform: uppercase;
+}
+
+/* En el móvil, título más pequeño para que quepa con los botones. */
+@media (max-width: 767px) {
+  .calendario-salidas [role="heading"],
+  .calendario-salidas h2 {
+    font-size: 18px;
+  }
+}

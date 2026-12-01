@@ -1,9 +1,11 @@
 import { CalendarPlus, ChevronDown, Pencil, Trash2 } from "lucide-react"
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
+import { Segmented } from "@/components/common/segmented"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { PageHeader } from "@/components/common/page-header"
 import { PillButton } from "@/components/common/pill-button"
 import { StoreLink } from "@/components/common/store-link"
@@ -46,6 +48,16 @@ function byMonth(list: Release[]) {
   return groups
 }
 
+type View = "lista" | "calendario"
+const VIEWS: { value: View; label: string }[] = [
+  { value: "lista", label: "Lista" },
+  { value: "calendario", label: "Calendario" },
+]
+const VIEW_KEY = "salidas-vista"
+/** FullCalendar pesa: solo se descarga al elegir la vista de calendario. */
+const ReleasesCalendar = lazy(() => import("@/features/releases/releases-calendar").then((m) => ({ default: m.ReleasesCalendar })))
+const savedView = (): View => (localStorage.getItem(VIEW_KEY) === "calendario" ? "calendario" : "lista")
+
 /** Calendario de salidas: libros que están por salir, por meses y con cuánto falta. Angela los gestiona. */
 export function ReleasesPage() {
   const [releases, setReleases] = useReleases()
@@ -53,6 +65,9 @@ export function ReleasesPage() {
   const { markRelease } = useShelf()
   const [today] = useState(startOfToday)
   const [editing, setEditing] = useState<Release | "new" | null>(null)
+  const [newDate, setNewDate] = useState<string | undefined>()
+  const [view, setView] = useState<View>(savedView)
+  const [viewing, setViewing] = useState<Release | null>(null)
   const [session, setSession] = useState(0)
   const location = useLocation()
 
@@ -60,9 +75,16 @@ export function ReleasesPage() {
   const upcoming = sorted.filter((r) => daysFrom(today, r.date) >= 0)
   const past = sorted.filter((r) => daysFrom(today, r.date) < 0).reverse()
 
-  const open = (what: Release | "new") => {
+  const open = (what: Release | "new", date?: string) => {
+    setViewing(null)
+    setNewDate(date)
     setSession((s) => s + 1)
     setEditing(what)
+  }
+
+  function changeView(v: View) {
+    setView(v)
+    localStorage.setItem(VIEW_KEY, v)
   }
 
   function save(input: ReleaseInput) {
@@ -82,6 +104,7 @@ export function ReleasesPage() {
   }
 
   function remove(r: Release) {
+    setViewing(null)
     setReleases((prev) => prev.filter((x) => x.id !== r.id))
     toast.success("Quitado del calendario")
   }
@@ -89,7 +112,7 @@ export function ReleasesPage() {
   const itemProps = { today, isAngela, onEdit: open, onRemove: remove, onOwned: markRelease }
 
   return (
-    <article className="max-w-[860px] pb-10">
+    <article className="pb-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <PageHeader title="Calendario de salidas" intro="Libros que están por salir y que Angela no quiere perderse." />
         {isAngela && (
@@ -99,8 +122,16 @@ export function ReleasesPage() {
         )}
       </div>
 
-      {upcoming.length === 0 ? (
-        <div className="mt-10 rounded-[20px] border border-dashed border-border px-6 py-12 text-center">
+      <div className="mt-8">
+        <Segmented name="vista-salidas" label="Ver como" value={view} options={VIEWS} onChange={changeView} />
+      </div>
+
+      {view === "calendario" ? (
+        <Suspense fallback={<div className="mt-8 h-[560px] animate-pulse rounded-[20px] bg-foreground/[0.04] motion-reduce:animate-none" />}>
+          <ReleasesCalendar releases={sorted} onOpen={setViewing} onAddOnDay={isAngela ? (iso) => open("new", iso) : undefined} />
+        </Suspense>
+      ) : upcoming.length === 0 ? (
+        <div className="mt-8 rounded-[20px] border border-dashed border-border px-6 py-12 text-center">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em]">No hay salidas a la vista</h2>
           <p className="mx-auto mt-2 max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground text-pretty">
             {isAngela
@@ -109,13 +140,13 @@ export function ReleasesPage() {
           </p>
         </div>
       ) : (
-        <div className="mt-10 grid gap-10">
+        <div className="mt-8 grid gap-10">
           {byMonth(upcoming).map((g) => (
             <section key={g.key} aria-labelledby={`mes-${g.key}`}>
               <h2 id={`mes-${g.key}`} className="text-[15px] font-semibold tracking-[-0.01em] first-letter:uppercase">
                 {g.label}
               </h2>
-              <ul className="mt-3 grid gap-3">
+              <ul className="mt-3 grid gap-3 xl:grid-cols-2">
                 {g.items.map((r) => (
                   <ReleaseItem key={r.id} release={r} {...itemProps} />
                 ))}
@@ -125,13 +156,13 @@ export function ReleasesPage() {
         </div>
       )}
 
-      {past.length > 0 && (
+      {view === "lista" && past.length > 0 && (
         <details className="group mt-12 border-t border-border pt-6">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
             Ya han salido <span className="font-normal text-muted-foreground">({past.length})</span>
             <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
           </summary>
-          <ul className="mt-4 grid gap-3">
+          <ul className="mt-4 grid gap-3 xl:grid-cols-2">
             {past.map((r) => (
               <ReleaseItem key={r.id} release={r} {...itemProps} />
             ))}
@@ -139,9 +170,21 @@ export function ReleasesPage() {
         </details>
       )}
 
+      <Dialog open={viewing !== null} onOpenChange={(o) => !o && setViewing(null)}>
+        <DialogContent className="gap-0 rounded-[24px] p-2 sm:max-w-[560px]">
+          <DialogTitle className="sr-only">{viewing?.title}</DialogTitle>
+          {viewing && (
+            <ul>
+              <ReleaseItem release={viewing} {...itemProps} />
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <ReleaseDialog
         open={editing !== null}
         release={editing === "new" ? null : editing}
+        initialDate={editing === "new" ? newDate : undefined}
         session={`${location.key}-${session}`}
         onClose={() => setEditing(null)}
         onSave={save}

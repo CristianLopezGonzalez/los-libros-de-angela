@@ -21,7 +21,7 @@ export function ReservationsPage() {
   })
 
   return (
-    <article className="max-w-[760px] pb-10">
+    <article className="pb-10">
       <PageHeader
         title="Mis reservas"
         intro={isAngela ? "Los libros que te has reservado tú." : "Los libros que has reservado para regalarle a Angela. Ella no los ve."}

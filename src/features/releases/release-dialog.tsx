@@ -17,6 +17,8 @@ type ReleaseDialogProps = {
   open: boolean
   /** Salida que se edita, o `null` para añadir una nueva. */
   release: Release | null
+  /** Fecha ya elegida al añadir desde un día del calendario ("AAAA-MM-DD"). */
+  initialDate?: string
   /** Cambia cada vez que se abre, para empezar con los datos correctos. */
   session: string
   onClose: () => void
@@ -24,11 +26,11 @@ type ReleaseDialogProps = {
 }
 
 /** Añadir o editar una salida del calendario: portada, título, autor, fecha y enlace. */
-export function ReleaseDialog({ open, release, session, onClose, onSave }: ReleaseDialogProps) {
+export function ReleaseDialog({ open, release, initialDate, session, onClose, onSave }: ReleaseDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent showCloseButton={false} className="max-h-[calc(100svh-1.5rem)] gap-0 overflow-y-auto rounded-[24px] p-0 sm:max-w-[640px]">
-        <ReleaseForm key={session} release={release} onClose={onClose} onSave={onSave} />
+        <ReleaseForm key={session} release={release} initialDate={initialDate} onClose={onClose} onSave={onSave} />
       </DialogContent>
     </Dialog>
   )
@@ -36,13 +38,13 @@ export function ReleaseDialog({ open, release, session, onClose, onSave }: Relea
 
 type Errors = { title?: string; author?: string; date?: string; link?: string }
 
-function ReleaseForm({ release, onClose, onSave }: Omit<ReleaseDialogProps, "open" | "session">) {
+function ReleaseForm({ release, initialDate, onClose, onSave }: Omit<ReleaseDialogProps, "open" | "session">) {
   const uid = useId()
   const fileRef = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState(release?.photo ?? null)
   const [title, setTitle] = useState(release?.title ?? "")
   const [author, setAuthor] = useState(release?.author ?? "")
-  const [date, setDate] = useState(release?.date ?? "")
+  const [date, setDate] = useState(release?.date ?? initialDate ?? "")
   const [link, setLink] = useState(release?.link ?? "")
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
