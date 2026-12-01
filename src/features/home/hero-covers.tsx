@@ -2,6 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 
 import { COVERS } from "@/lib/covers"
 import { BookCover } from "@/components/common/book-cover"
+import { useScrollEffects } from "@/hooks/use-scroll-effects"
 
 const FAN = [
   { cover: "una-corte-de-armonia-rota", rotate: -14, x: "-27%", y: "6%", depth: 60 },
@@ -11,6 +12,7 @@ const FAN = [
 
 function FanCover({ index }: { index: number }) {
   const reduce = useReducedMotion()
+  const scrollLinked = useScrollEffects()
   const { scrollY } = useScroll()
   const f = FAN[index]
   // al bajar, cada portada sube a distinta velocidad (profundidad) y el abanico se abre
@@ -27,7 +29,7 @@ function FanCover({ index }: { index: number }) {
         animate={{ opacity: 1, y: 0, rotate: f.rotate }}
         transition={{ type: "spring", visualDuration: 0.8, bounce: 0.22, delay: 0.55 + index * 0.1, opacity: { duration: 0.3, delay: 0.55 + index * 0.1 } }}
       >
-        <motion.div style={reduce ? undefined : { y, rotate: spread }}>
+        <motion.div style={scrollLinked ? { y, rotate: spread } : undefined}>
           <BookCover cover={COVERS.find((c) => c.slug === f.cover)!} width="100%" eager />
         </motion.div>
       </motion.div>
@@ -35,7 +37,7 @@ function FanCover({ index }: { index: number }) {
   )
 }
 
-/** Abanico de tres portadas junto al titular; cada una sube a distinta velocidad al hacer scroll. */
+/** Abanico de tres portadas junto al titular; con ratón, cada una sube a distinta velocidad al hacer scroll. */
 export function HeroCovers() {
   return (
     <div

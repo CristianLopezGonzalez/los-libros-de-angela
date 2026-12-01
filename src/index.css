@@ -210,9 +210,11 @@
   :focus-visible { outline-color: var(--ring); }
 }
 
-/* Cinta de texto del cierre: dos copias iguales que se desplazan en bucle. */
-.marquee { animation: marquee 32s linear infinite; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+/* Cintas en bucle (cierre de la home y, en pantallas táctiles, collage y colecciones): dos copias iguales
+   que se desplazan sin salto. Solo animan transform, así que van por la tarjeta gráfica. */
+.marquee, .marquee-reverse { will-change: transform; animation: marquee var(--marquee-duration, 32s) linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* Entrada recién guardada en notas y citas: se resalta un momento y se apaga. */
 @keyframes note-in { from { background-color: color-mix(in oklab, var(--primary) 16%, transparent); } to { background-color: transparent; } }
 /* Portadas en diagonal de la pantalla de entrar: columnas alternas hacia arriba y hacia abajo (dos copias = bucle sin salto). */
@@ -220,7 +222,7 @@
 .cover-drift-down { animation: cover-drift-down 46s linear infinite; }
 @keyframes cover-drift-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes cover-drift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .marquee, .cover-drift-up, .cover-drift-down { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .marquee, .marquee-reverse, .cover-drift-up, .cover-drift-down { animation: none; } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
