@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Color principal elegido en Configuración (data-accent en <html>).
+   --brand se usa en el tema claro y --brand-dark (algo más luminoso) en el oscuro. */
+:root,
+[data-accent="azul"] { --brand: oklch(0.52 0.25 264); --brand-dark: oklch(0.64 0.2 264); }
+[data-accent="azul-claro"] { --brand: oklch(0.6 0.15 237); --brand-dark: oklch(0.74 0.13 232); }
+[data-accent="rosa"] { --brand: oklch(0.6 0.22 355); --brand-dark: oklch(0.72 0.18 355); }
+[data-accent="verde"] { --brand: oklch(0.55 0.14 155); --brand-dark: oklch(0.72 0.15 155); }
+[data-accent="rojo"] { --brand: oklch(0.56 0.21 27); --brand-dark: oklch(0.68 0.19 27); }
+
+:root {
+    --glass-bg: rgb(255 255 255 / 0.94);
+    --glass-border: rgb(0 0 0 / 0.06);
+    --glass-highlight: rgb(255 255 255 / 0.85);
+    --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.06);
+    --footer-bg: oklch(0.17 0.006 286);
+    color-scheme: light;
+}
+
+@theme inline {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(0.975 0.002 286);
+    --foreground: oklch(0.21 0.006 286);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: var(--brand);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.5 0.01 286);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: var(--brand);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: transparent;
+    --sidebar-foreground: oklch(0.27 0.008 286);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(1 0 0 / 0.55);
+    --sidebar-accent-foreground: oklch(0.21 0.006 286);
+    --sidebar-border: oklch(1 0 0 / 0.7);
+    --sidebar-ring: var(--brand);
+}
+
+.dark {
+    --background: oklch(0.155 0.004 286);
+    --foreground: oklch(0.965 0.002 286);
+    --card: oklch(0.205 0.005 286);
+    --card-foreground: oklch(0.965 0.002 286);
+    --popover: oklch(0.22 0.005 286);
+    --popover-foreground: oklch(0.965 0.002 286);
+    --primary: var(--brand-dark);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.26 0.005 286);
+    --secondary-foreground: oklch(0.965 0.002 286);
+    --muted: oklch(0.26 0.005 286);
+    --muted-foreground: oklch(0.72 0.008 286);
+    --accent: oklch(0.26 0.005 286);
+    --accent-foreground: oklch(0.965 0.002 286);
+    --destructive: oklch(0.68 0.19 24);
+    --border: oklch(1 0 0 / 9%);
+    --input: oklch(1 0 0 / 14%);
+    --ring: var(--brand-dark);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: transparent;
+    --sidebar-foreground: oklch(0.92 0.004 286);
+    --sidebar-primary: var(--brand-dark);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(1 0 0 / 0.08);
+    --sidebar-accent-foreground: oklch(0.965 0.002 286);
+    --sidebar-border: oklch(1 0 0 / 9%);
+    --sidebar-ring: var(--brand-dark);
+
+    --glass-bg: oklch(0.21 0.005 286 / 0.92);
+    --glass-border: oklch(1 0 0 / 0.08);
+    --glass-highlight: oklch(1 0 0 / 0.06);
+    --glass-shadow: 0 12px 32px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+    --footer-bg: oklch(0.09 0.003 286);
+    color-scheme: dark;
+}
+
+/*
+ * Modo Estantería (diario de lecturas de Angela). Se activa con data-mode="estanteria" en <html>.
+ * Desde Configuración, Angela elige su color principal (data-shelf-accent) y, si quiere, un fondo de papel cálido (data-shelf-paper).
+ */
+[data-mode="estanteria"][data-shelf-accent="azul"] { --brand: oklch(0.52 0.25 264); --brand-dark: oklch(0.64 0.2 264); }
+[data-mode="estanteria"][data-shelf-accent="azul-claro"] { --brand: oklch(0.6 0.15 237); --brand-dark: oklch(0.74 0.13 232); }
+[data-mode="estanteria"][data-shelf-accent="rosa"] { --brand: oklch(0.6 0.22 355); --brand-dark: oklch(0.72 0.18 355); }
+[data-mode="estanteria"][data-shelf-accent="verde"] { --brand: oklch(0.55 0.14 155); --brand-dark: oklch(0.72 0.15 155); }
+[data-mode="estanteria"][data-shelf-accent="rojo"] { --brand: oklch(0.56 0.21 27); --brand-dark: oklch(0.68 0.19 27); }
+
+:root:not(.dark)[data-mode="estanteria"][data-shelf-paper="calido"] {
+    --background: oklch(0.965 0.016 80);
+    --card: oklch(0.993 0.007 85);
+    --popover: oklch(0.993 0.007 85);
+    --secondary: oklch(0.94 0.018 78);
+    --muted: oklch(0.94 0.018 78);
+    --accent: oklch(0.94 0.018 78);
+    --muted-foreground: oklch(0.47 0.03 60);
+    --border: oklch(0.89 0.022 75);
+    --input: oklch(0.87 0.025 72);
+    --sidebar-foreground: oklch(0.29 0.025 58);
+    --glass-bg: oklch(0.99 0.01 82 / 0.94);
+    --glass-border: oklch(0.9 0.025 75 / 0.9);
+    --footer-bg: oklch(0.27 0.035 55);
+}
+.dark[data-mode="estanteria"][data-shelf-paper="calido"] {
+    --background: oklch(0.165 0.012 60);
+    --card: oklch(0.215 0.014 60);
+    --popover: oklch(0.23 0.014 60);
+    --secondary: oklch(0.27 0.016 60);
+    --muted: oklch(0.27 0.016 60);
+    --accent: oklch(0.27 0.016 60);
+    --muted-foreground: oklch(0.74 0.025 72);
+    --glass-bg: oklch(0.21 0.014 60 / 0.92);
+    --footer-bg: oklch(0.12 0.012 55);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* Cristal claro al estilo Apple: panel blanco translúcido con borde fino. */
+@utility glass-panel {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+}
+
+/* Los avisos siguen siendo pulsables aunque haya una ficha o ventana abierta (que bloquea el resto). */
+[data-sonner-toaster] { pointer-events: auto; }
+
+@layer base {
+  ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
+  :focus-visible { outline-color: var(--ring); }
+}
+
+/* Cinta de texto del cierre: dos copias iguales que se desplazan en bucle. */
+.marquee { animation: marquee 32s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+/* Entrada recién guardada en notas y citas: se resalta un momento y se apaga. */
+@keyframes note-in { from { background-color: color-mix(in oklab, var(--primary) 16%, transparent); } to { background-color: transparent; } }
+/* Portadas en diagonal de la pantalla de entrar: columnas alternas hacia arriba y hacia abajo (dos copias = bucle sin salto). */
+.cover-drift-up { animation: cover-drift-up 46s linear infinite; }
+.cover-drift-down { animation: cover-drift-down 46s linear infinite; }
+@keyframes cover-drift-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes cover-drift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .marquee, .cover-drift-up, .cover-drift-down { animation: none; } }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Cambio de tema/color: fundido suave con View Transitions cuando el navegador lo soporta. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
