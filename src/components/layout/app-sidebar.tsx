@@ -1,4 +1,4 @@
-import { BarChart3, BookmarkCheck, BookOpen, BookPlus, CalendarDays, Gift, Library, LibraryBig, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, type LucideIcon } from "lucide-react"
+import { BarChart3, BookmarkCheck, BookOpen, BookPlus, CalendarDays, Gift, LibraryBig, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, type LucideIcon } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom"
 
 import {
@@ -15,6 +15,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { Logo } from "@/components/brand/logo"
 import { useCategories } from "@/lib/categories"
 import { useAppMode, type AppMode } from "@/lib/app-mode"
 import { useReservationRules } from "@/lib/reservations"
@@ -58,9 +59,7 @@ function BrandLink() {
       <SidebarMenuItem>
         <SidebarMenuButton asChild size="lg" tooltip="Inicio" className="h-12 rounded-[12px] hover:bg-foreground/[0.06]">
           <NavLink to="/" onClick={() => isMobile && setOpenMobile(false)} aria-label="Inicio: Los libros de Angela">
-            <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.15)]">
-              <Library className="size-[18px]" />
-            </span>
+            <Logo className="rounded-[9px] shadow-[0_1px_2px_rgb(0_0_0/0.15)]" />
             <span className="truncate text-[15px] font-semibold tracking-[-0.01em]">Los libros de Angela</span>
           </NavLink>
         </SidebarMenuButton>

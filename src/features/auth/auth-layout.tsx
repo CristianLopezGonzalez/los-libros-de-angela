@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
+import { Logo } from "@/components/brand/logo"
 import { Toaster } from "@/components/ui/sonner"
 import { DriftingCovers } from "@/features/auth/drifting-covers"
 
@@ -17,6 +18,7 @@ export function AuthLayout({ title, intro, children }: AuthLayoutProps) {
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <section aria-hidden="true" className="relative flex min-h-[240px] flex-col justify-between overflow-hidden bg-(--footer-bg) px-6 pt-8 pb-8 text-white lg:min-h-0 lg:px-14 lg:py-12">
         <DriftingCovers />
+        <Logo className="relative size-14 drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] lg:size-20" />
         <p className="relative mt-auto font-heading text-[clamp(36px,10vw,44px)] leading-[0.95] font-extrabold tracking-[-0.045em] lg:hidden">
           Los libros <span className="text-(--brand-dark)">de Angela</span>
         </p>

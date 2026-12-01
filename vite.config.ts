@@ -55,6 +55,11 @@ export default defineConfig(({ mode }) => {
           lang: 'es',
           display: 'standalone',
           start_url: '/',
+          icons: [
+            { src: '/logo-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/logo-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/logo-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
         },
       }),
       contentSecurityPolicy(env.VITE_SUPABASE_URL ?? ''),
