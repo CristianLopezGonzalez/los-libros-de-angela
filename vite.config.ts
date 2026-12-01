@@ -47,12 +47,17 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
-        // Iconos pendientes: aún no hay logo. Añadirlos aquí cuando exista.
+        // Las versiones nuevas se avisan con un botón «Actualizar» (src/lib/pwa.ts), no se recargan solas.
+        registerType: 'prompt',
         manifest: {
+          id: '/',
           name: 'Los libros de Angela',
           short_name: 'Libros de Angela',
+          description: 'La lista de deseos de libros de Angela y su estantería de lecturas.',
           lang: 'es',
+          // Fondo claro de la app (pantalla de carga y barra de estado de la app instalada).
+          theme_color: '#f6f6f8',
+          background_color: '#f6f6f8',
           display: 'standalone',
           start_url: '/',
           icons: [

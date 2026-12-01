@@ -16,6 +16,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Logo } from "@/components/brand/logo"
+import { InstallAppItem } from "@/components/layout/install-app-item"
 import { useCategories } from "@/lib/categories"
 import { useAppMode, type AppMode } from "@/lib/app-mode"
 import { useReservationRules } from "@/lib/reservations"
@@ -203,6 +204,7 @@ export function AppSidebar() {
               {MANAGEMENT_ITEMS.map((item) => (
                 <NavItem key={item.to} {...item} />
               ))}
+              <InstallAppItem className={itemClass} />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

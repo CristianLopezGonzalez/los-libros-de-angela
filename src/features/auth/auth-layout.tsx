@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
 import { Logo } from "@/components/brand/logo"
+import { UpdatePrompt } from "@/components/common/update-prompt"
 import { Toaster } from "@/components/ui/sonner"
 import { DriftingCovers } from "@/features/auth/drifting-covers"
 
@@ -50,6 +51,7 @@ export function AuthLayout({ title, intro, children }: AuthLayoutProps) {
     </div>
     {/* Fuera de la cuadrícula: si no, ocuparía una fila más. */}
     <Toaster />
+    <UpdatePrompt />
     </>
   )
 }
