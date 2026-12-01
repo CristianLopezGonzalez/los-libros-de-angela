@@ -116,7 +116,7 @@ Undecided (don't invent):
 ## Brand Commitments
 
 - Name: not decided yet ("proyecto angela" is the working name of the folder).
-- Logo (chosen 2026-12-01): an open book with wings on a violet→blue rounded tile with small stars (nod to the fantasy Angela reads). Source `branding/alas.svg` (plus square and maskable variants); PNGs in `public/` (favicon 32/64, apple-touch 180, PWA 192/512/maskable) and `branding/logo-1024.png`. Used in the side menu, the login panel, the browser tab and as the installed-app icon. Discarded concepts kept as SVG in `branding/` (gift-wrapped book, moon with book).
+- Logo (chosen 2026-12-01): an open book with wings on a violet→blue rounded tile with small stars (nod to the fantasy Angela reads). Source `branding/alas.svg` (plus square and maskable variants); PNGs in `public/` (favicon 32/64, apple-touch 180, PWA 192/512/maskable) and `branding/logo-1024.png`. Used in the side menu, the login panel, the browser tab and as the installed-app icon.
 - Spanish only.
 - The floating side menu (open by default, ~12px inset) is a binding decision by the user.
 
