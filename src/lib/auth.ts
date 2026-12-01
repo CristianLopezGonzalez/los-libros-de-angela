@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react"
 import type { User } from "@supabase/supabase-js"
 
 import type { Viewer } from "@/lib/data"
+import { disablePush } from "@/lib/push"
 import { supabase } from "@/lib/supabase"
 
 /*
@@ -157,6 +158,8 @@ export function signedOutOnPurpose() {
 /** Cierra la sesión en este dispositivo o, con `everywhere`, en todos. */
 export async function signOut(everywhere = false) {
   setFlag(true)
+  // Los avisos de este dispositivo eran de esta persona: fuera, antes de cerrar la sesión.
+  await disablePush().catch(() => {})
   await supabase.auth.signOut({ scope: everywhere ? "global" : "local" })
   // En un dispositivo compartido no deben quedar restos de la sesión anterior.
   try {

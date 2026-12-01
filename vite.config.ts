@@ -49,6 +49,8 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         // Las versiones nuevas se avisan con un botón «Actualizar» (src/lib/pwa.ts), no se recargan solas.
         registerType: 'prompt',
+        // Avisos push (resumen mensual): los recibe y los muestra public/push-sw.js.
+        workbox: { importScripts: ['/push-sw.js'] },
         manifest: {
           id: '/',
           name: 'Los libros de Angela',

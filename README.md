@@ -36,6 +36,7 @@ src/
 supabase/
   migrations/          esquema de la base de datos y sus reglas de seguridad (RLS), en orden
   templates/           plantillas de los correos (confirmar cuenta, recuperar y cambio de contraseña)
+  functions/           funciones de servidor (resumen-mensual: avisos push); sus secretos en functions/.env (fuera de git)
   config.jsonc         ajustes de Auth/Storage; los secretos van en supabase/.env (fuera de git)
 branding/              logo original (SVG) y su PNG grande; los tamaños de la web están en public/
 ```
@@ -73,11 +74,13 @@ Todo vive en Supabase. Las reglas de quién puede ver y cambiar qué están en l
 - `src/lib/reservations.ts`: las reglas de las reservas en un único sitio (`useReservationRules`), incluida la de que Angela nunca ve qué está reservado.
 - `src/lib/reading.ts`: estados de lectura y progreso de la estantería.
 
+Funciones de servidor: `npx supabase functions deploy resumen-mensual --use-api --no-verify-jwt`.
+
 Cambios en la base de datos: una migración nueva en `supabase/migrations/` y `npx supabase db push --remote` (con `--dry-run` antes).
 
 ## Publicación
 
-Cada `git push` a `main` se publica en Vercel (https://los-libros-de-angela.vercel.app). Las otras ramas tienen su vista previa. Las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` están en Vercel y, para desarrollo, en `.env.local` (fuera de git).
+Cada `git push` a `main` se publica en Vercel (https://los-libros-de-angela.vercel.app). Las otras ramas tienen su vista previa. Las variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y `VITE_VAPID_PUBLIC_KEY` están en Vercel y, para desarrollo, en `.env.local` (fuera de git).
 
 ## Apariencia
 
