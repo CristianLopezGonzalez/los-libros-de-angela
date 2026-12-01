@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Switch } from "@/components/ui/switch"
@@ -15,6 +16,27 @@ export function Group({ title, id, children }: GroupProps) {
         {children}
       </div>
     </section>
+  )
+}
+
+type CollapsibleGroupProps = GroupProps & { hint: string }
+
+/**
+ * Grupo de ajustes desplegable: una fila con el título, un resumen de lo que hay dentro y una flecha.
+ * Es un <details> nativo: se abre con clic, Intro o Espacio y los lectores de pantalla lo anuncian como desplegable.
+ */
+export function CollapsibleGroup({ title, hint, id, children }: CollapsibleGroupProps) {
+  return (
+    <details id={id} className="group/ajuste rounded-[20px] border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[20px] px-5 py-4 transition-colors duration-150 ease-out hover:bg-foreground/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="block text-[17px] font-semibold tracking-[-0.01em]">{title}</span>
+          <span className="mt-0.5 block text-[14px] text-muted-foreground">{hint}</span>
+        </span>
+        <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/ajuste:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="divide-y divide-border border-t border-border">{children}</div>
+    </details>
   )
 }
 

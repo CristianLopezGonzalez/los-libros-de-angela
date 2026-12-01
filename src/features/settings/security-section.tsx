@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { PillButton } from "@/components/common/pill-button"
-import { Group, Row } from "@/components/common/settings-group"
+import { CollapsibleGroup, Row } from "@/components/common/settings-group"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { PasswordForm } from "@/features/settings/password-form"
 import { signOut } from "@/lib/auth"
@@ -11,7 +11,7 @@ import { signOut } from "@/lib/auth"
 export function SecuritySection() {
   const navigate = useNavigate()
   return (
-    <Group title="Seguridad" id="ajustes-seguridad">
+    <CollapsibleGroup title="Seguridad" hint="Contraseña y sesiones abiertas" id="ajustes-seguridad">
       <Row title="Contraseña" description="Cámbiala cuando quieras. Te pediremos la actual para confirmar que eres tú.">
         <PasswordForm />
       </Row>
@@ -32,6 +32,6 @@ export function SecuritySection() {
           />
         }
       />
-    </Group>
+    </CollapsibleGroup>
   )
 }

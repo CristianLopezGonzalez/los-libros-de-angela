@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { Avatar } from "@/components/common/avatar"
 import { Field } from "@/components/common/form-field"
 import { PillButton } from "@/components/common/pill-button"
-import { Group } from "@/components/common/settings-group"
+import { CollapsibleGroup } from "@/components/common/settings-group"
 import { useProfile } from "@/lib/data"
 import { resizePhoto } from "@/lib/image"
 
@@ -39,7 +39,7 @@ export function ProfileSection() {
   }
 
   return (
-    <Group title="Perfil" id="ajustes-perfil">
+    <CollapsibleGroup title="Perfil" hint="Tu nombre y tu foto" id="ajustes-perfil">
       <form onSubmit={onSubmit} noValidate className="px-5 py-5 sm:px-6">
         <div className="flex items-center gap-4">
           <Avatar name={name} photo={photo} className="size-16 text-[22px]" />
@@ -66,6 +66,6 @@ export function ProfileSection() {
           </PillButton>
         </div>
       </form>
-    </Group>
+    </CollapsibleGroup>
   )
 }

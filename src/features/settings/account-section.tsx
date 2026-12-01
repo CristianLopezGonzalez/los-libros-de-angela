@@ -5,7 +5,7 @@ import { toast } from "sonner"
 
 import { Field } from "@/components/common/form-field"
 import { PillButton } from "@/components/common/pill-button"
-import { Group, Row } from "@/components/common/settings-group"
+import { CollapsibleGroup, Row } from "@/components/common/settings-group"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { signOut, useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
@@ -51,7 +51,7 @@ export function AccountSection() {
     toast("Has cerrado sesión", { description: "Hasta pronto." })
   }
   return (
-    <Group title="Cuenta" id="ajustes-cuenta">
+    <CollapsibleGroup title="Cuenta" hint="Cerrar sesión o eliminar tu cuenta" id="ajustes-cuenta">
       <Row
         title="Cerrar sesión"
         description={session ? `Has entrado como ${session.email}. Cierra la sesión en este dispositivo.` : "Cierra la sesión en este dispositivo."}
@@ -74,6 +74,6 @@ export function AccountSection() {
         }
         aside={<DeleteAccount />}
       />
-    </Group>
+    </CollapsibleGroup>
   )
 }

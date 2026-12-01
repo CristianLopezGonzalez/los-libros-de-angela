@@ -2,7 +2,7 @@ import { RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
 import { PillButton } from "@/components/common/pill-button"
-import { Group, Row } from "@/components/common/settings-group"
+import { CollapsibleGroup, Row } from "@/components/common/settings-group"
 import { Segmented } from "@/components/common/segmented"
 import { useAppearance, type ShelfPaper } from "@/lib/appearance"
 import { useReservationRules } from "@/lib/reservations"
@@ -14,7 +14,7 @@ export function AppearanceSection() {
   const { reset, isDefault, shelfPaper, setShelfPaper } = useAppearance()
   const { isAngela } = useReservationRules()
   return (
-    <Group title="Apariencia" id="ajustes-apariencia">
+    <CollapsibleGroup title="Apariencia" hint="Color de la app y tema claro u oscuro" id="ajustes-apariencia">
       <Row title="Color principal" description="Se usa en el menú, en los títulos y en los elementos seleccionados.">
         <AccentPicker />
       </Row>
@@ -56,6 +56,6 @@ export function AppearanceSection() {
           </PillButton>
         }
       />
-    </Group>
+    </CollapsibleGroup>
   )
 }

@@ -1,4 +1,4 @@
-import { Group, SwitchRow } from "@/components/common/settings-group"
+import { CollapsibleGroup, SwitchRow } from "@/components/common/settings-group"
 import { useNotificationPrefs } from "@/lib/data"
 import { useReservationRules } from "@/lib/reservations"
 
@@ -10,7 +10,7 @@ export function NotificationsSection() {
   const [prefs, setPrefs] = useNotificationPrefs()
   const { isAngela } = useReservationRules()
   return (
-    <Group title="Notificaciones" id="ajustes-notificaciones">
+    <CollapsibleGroup title="Notificaciones" hint="Qué avisos quieres recibir" id="ajustes-notificaciones">
       {isAngela ? (
         <>
           <SwitchRow
@@ -40,6 +40,6 @@ export function NotificationsSection() {
           />
         </>
       )}
-    </Group>
+    </CollapsibleGroup>
   )
 }
