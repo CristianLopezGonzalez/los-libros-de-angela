@@ -10,7 +10,7 @@ import { acceptInvitation, looksLikeEmail, MIN_PASSWORD, requestPasswordReset, s
 import { cn } from "@/lib/utils"
 
 /** Solo se vuelve a rutas internas de la app (nunca a otra web). */
-const safeReturn = (to: string | null) => (to && to.startsWith("/") && !to.startsWith("//") ? to : "/")
+const safeReturn = (to: string | null) => (to && to.startsWith("/") && !to.startsWith("//") && !to.includes("\\") ? to : "/")
 
 const submitClass = "h-12 w-full text-[15px]"
 const emailProblem = (email: string) =>
@@ -89,6 +89,7 @@ export function CreateAccountPage() {
   const [errors, setErrors] = useState<{ email?: string; password?: string; repeat?: string; form?: string }>({})
   const [busy, setBusy] = useState(false)
   const [confirmTo, setConfirmTo] = useState<string | null>(null)
+  const code = params.get("codigo") ?? ""
 
   if (auth.status === "signedIn") return <Navigate to="/" replace />
 
@@ -103,7 +104,7 @@ export function CreateAccountPage() {
     const first = next.email ? "crear-correo" : next.password ? "crear-contrasena" : next.repeat ? "crear-repetir" : null
     if (first) return document.getElementById(first)?.focus()
     setBusy(true)
-    const result = await acceptInvitation(email, password)
+    const result = await acceptInvitation(email, password, code)
     setBusy(false)
     if (!result.ok) return setErrors({ form: result.error })
     if (result.needsConfirmation) setConfirmTo(email.trim().toLowerCase())
@@ -127,6 +128,7 @@ export function CreateAccountPage() {
 
   return (
     <AuthLayout title="Te han invitado" intro="Escribe el correo en el que te llegó la invitación y elige tu contraseña.">
+      {!code && <FormError>Para crear tu cuenta necesitas el enlace de invitación que te enviaron. Ábrelo desde ese mensaje.</FormError>}
       <form onSubmit={submit} noValidate className="grid gap-5">
         <Field id="crear-correo" label="Correo" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <PasswordField id="crear-contrasena" label="Contraseña" autoComplete="new-password" value={password} onChange={setPassword} error={errors.password} hint={`Al menos ${MIN_PASSWORD} caracteres.`} />

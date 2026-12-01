@@ -29,7 +29,7 @@ function DeleteAccount() {
       onConfirm={async () => {
         const { error } = await supabase.rpc("delete_own_account")
         if (error) {
-          toast.error(error.message.includes("angela_cannot_delete") ? "La cuenta de Angela no se puede borrar desde aquí." : "No se ha podido eliminar la cuenta. Vuelve a probar.")
+          toast.error(error.message.includes("angela_cannot_delete") ? "La cuenta de Angela no se puede borrar desde aquí." : error.message.includes("last_admin") ? "Eres el único administrador: nombra a otro antes de borrar tu cuenta." : "No se ha podido eliminar la cuenta. Vuelve a probar.")
           return
         }
         clearAccountData()

@@ -28,6 +28,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           collection_id?: string | null
@@ -73,6 +74,7 @@ export type Database = {
           position: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -100,7 +102,9 @@ export type Database = {
           is_angela: boolean
           name: string
           role: string
+          token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -109,6 +113,7 @@ export type Database = {
           is_angela?: boolean
           name: string
           role?: string
+          token?: string
         }
         Update: {
           accepted_at?: string | null
@@ -118,6 +123,7 @@ export type Database = {
           is_angela?: boolean
           name?: string
           role?: string
+          token?: string
         }
         Relationships: [
           {
@@ -136,17 +142,18 @@ export type Database = {
           id: string
           is_angela: boolean
           name: string
-          notification_prefs: Json
+          notification_prefs: NonNullable<Json>
           photo_url: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
           id: string
           is_angela?: boolean
           name?: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           photo_url?: string | null
           role?: string
         }
@@ -156,7 +163,7 @@ export type Database = {
           id?: string
           is_angela?: boolean
           name?: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           photo_url?: string | null
           role?: string
         }
@@ -167,6 +174,7 @@ export type Database = {
           books: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           books: number
           year: number
@@ -186,6 +194,7 @@ export type Database = {
           page: number | null
           text: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -225,6 +234,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           current_page?: number
@@ -269,6 +279,7 @@ export type Database = {
           release_date: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           created_at?: string
@@ -296,6 +307,7 @@ export type Database = {
           reserved_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           id?: string
@@ -332,6 +344,7 @@ export type Database = {
           label: string
           month_day: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -352,9 +365,17 @@ export type Database = {
     }
     Functions: {
       admin_remove_user: { Args: { target: string }; Returns: undefined }
-      delete_own_account: { Args: never; Returns: undefined }
-      is_admin: { Args: never; Returns: boolean }
-      is_angela: { Args: never; Returns: boolean }
+      claim_invitation: {
+        Args: { mail: string; uid: string }
+        Returns: undefined
+      }
+      delete_own_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_angela: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

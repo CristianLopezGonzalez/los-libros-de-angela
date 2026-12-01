@@ -13,11 +13,12 @@ import { isEmail } from "@/lib/validation"
 import { selectClass, iconButton } from "@/features/admin/styles"
 
 type Permission = "familia" | "admin" | "angela"
-type Person = { key: string; profileId: string | null; name: string; email: string; role: "admin" | "familia"; isAngela: boolean; pending: boolean }
+type Person = { key: string; profileId: string | null; name: string; email: string; role: "admin" | "familia"; isAngela: boolean; pending: boolean; token?: string }
 
 const ROLE_LABEL = (p: Person) => (p.isAngela ? "Angela" : p.role === "admin" ? "Administrador" : "Familia y amigos")
-/** Enlace que se le pasa a la persona invitada: abre «Crear mi cuenta» con su correo ya puesto. */
-const inviteLink = (email: string) => `${window.location.origin}/crear-cuenta?correo=${encodeURIComponent(email)}`
+/** Enlace que se le pasa a la persona invitada: abre «Crear mi cuenta» con su correo y el código secreto de su invitación. */
+const inviteLink = (email: string, token: string) =>
+  `${window.location.origin}/crear-cuenta?correo=${encodeURIComponent(email)}&codigo=${encodeURIComponent(token)}`
 
 /** Usuarios (Supabase): invitar, ver quién tiene acceso o invitación pendiente, y quitar el acceso. */
 export function UsersSection() {
@@ -33,7 +34,7 @@ export function UsersSection() {
   const load = useCallback(async () => {
     const [profiles, invitations] = await Promise.all([
       supabase.from("profiles").select("id, name, email, role, is_angela").order("created_at"),
-      supabase.from("invitations").select("email, name, role, is_angela").is("accepted_at", null).order("created_at"),
+      supabase.from("invitations").select("email, name, role, is_angela, token").is("accepted_at", null).order("created_at"),
     ])
     if (profiles.error || invitations.error) {
       toast.error("No se ha podido cargar la lista de personas.")
@@ -41,7 +42,7 @@ export function UsersSection() {
     }
     setPeople([
       ...profiles.data.map((p) => ({ key: p.id, profileId: p.id, name: p.name || p.email, email: p.email, role: p.role === "admin" ? ("admin" as const) : ("familia" as const), isAngela: p.is_angela, pending: false })),
-      ...invitations.data.map((i) => ({ key: `inv-${i.email}`, profileId: null, name: i.name, email: i.email, role: i.role === "admin" ? ("admin" as const) : ("familia" as const), isAngela: i.is_angela, pending: true })),
+      ...invitations.data.map((i) => ({ key: `inv-${i.email}`, profileId: null, name: i.name, email: i.email, role: i.role === "admin" ? ("admin" as const) : ("familia" as const), isAngela: i.is_angela, pending: true, token: i.token })),
     ])
   }, [])
 
@@ -63,19 +64,19 @@ export function UsersSection() {
     setErrors(err)
     if (Object.keys(err).length) return
     setBusy(true)
-    const { error } = await supabase.from("invitations").insert({
+    const { data: created, error } = await supabase.from("invitations").insert({
       email: clean,
       name: name.trim(),
       role: permission === "familia" ? "familia" : "admin",
       is_angela: permission === "angela",
       invited_by: me,
-    })
+    }).select("token").single()
     setBusy(false)
     if (error) {
       toast.error(error.code === "23505" ? "Ese correo ya tiene una invitación." : "No se ha podido guardar la invitación.")
       return
     }
-    await copy(inviteLink(clean), `Invitación creada para ${name.trim()}`)
+    await copy(inviteLink(clean, created.token), `Invitación creada para ${name.trim()}`)
     setName("")
     setEmail("")
     setPermission("familia")
@@ -153,7 +154,7 @@ export function UsersSection() {
                 {p.pending && (
                   <>
                     <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-medium text-primary">Invitado</span>
-                    <button type="button" className={iconButton} onClick={() => copy(inviteLink(p.email), `Enlace de ${p.name}`)} aria-label={`Copiar el enlace de invitación de ${p.name}`} title="Copiar enlace">
+                    <button type="button" className={iconButton} onClick={() => p.token && copy(inviteLink(p.email, p.token), `Enlace de ${p.name}`)} aria-label={`Copiar el enlace de invitación de ${p.name}`} title="Copiar enlace">
                       <Copy />
                     </button>
                   </>

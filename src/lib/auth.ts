@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react"
 import type { User } from "@supabase/supabase-js"
 
-import { writeKey } from "@/lib/local-store"
 import type { Viewer } from "@/lib/data"
 import { supabase } from "@/lib/supabase"
 
@@ -13,7 +12,6 @@ import { supabase } from "@/lib/supabase"
 export type Session = { userId: string; email: string; name: string; viewer: Viewer; role: "admin" | "familia" }
 export type AuthState = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; session: Session }
 
-const VIEWER_KEY = "libros-viewer"
 export const MIN_PASSWORD = 8
 
 /* ───────── Estado compartido ───────── */
@@ -47,8 +45,6 @@ async function loadSession(user: User): Promise<Session | null> {
     role: data?.role === "admin" ? "admin" : "familia",
     viewer: data?.is_angela ? "angela" : "familia",
   }
-  // Mientras el resto de pantallas usa datos del navegador, quién ha entrado decide qué ve la app.
-  writeKey(VIEWER_KEY, session.viewer)
   return session
 }
 
@@ -85,7 +81,9 @@ function explain(message: string | undefined): string {
   const m = (message ?? "").toLowerCase()
   if (m.includes("invalid login credentials")) return "El correo o la contraseña no son correctos."
   if (m.includes("email not confirmed")) return "Aún no has confirmado tu correo. Abre el enlace del correo de confirmación que te enviamos."
-  if (m.includes("not_invited") || m.includes("database error saving new user")) return "Este correo no tiene invitación. Pídele a Angela que te invite."
+  // Mismo mensaje sea cual sea el motivo: no revela qué correos están invitados.
+  if (m.includes("not_invited") || m.includes("database error saving new user"))
+    return "No se ha podido crear la cuenta. Abre el enlace de invitación que te enviaron y usa ese mismo correo."
   if (m.includes("already registered") || m.includes("already been registered")) return "Ya hay una cuenta con este correo. Entra con tu contraseña o recupérala."
   if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar."
   if (m.includes("password") && m.includes("at least")) return `La contraseña necesita al menos ${MIN_PASSWORD} caracteres.`
@@ -101,12 +99,13 @@ export async function signIn(email: string, password: string): Promise<Result> {
 }
 
 /** Crear la cuenta de una persona invitada. Si hay que confirmar el correo, `needsConfirmation` es true. */
-export async function acceptInvitation(email: string, password: string): Promise<Result & { needsConfirmation?: boolean }> {
+export async function acceptInvitation(email: string, password: string, code: string): Promise<Result & { needsConfirmation?: boolean }> {
   setFlag(false)
   const { data, error } = await supabase.auth.signUp({
     email: normalize(email),
     password,
-    options: { emailRedirectTo: appUrl("/") },
+    // El código secreto del enlace: sin él la base de datos no deja crear la cuenta.
+    options: { emailRedirectTo: appUrl("/"), data: { invite_token: code.trim() } },
   })
   if (error) return { ok: false, error: explain(error.message) }
   // Supabase no da error si el correo ya existía (para no revelarlo): llega un usuario sin identidades.
@@ -160,6 +159,13 @@ export function signedOutOnPurpose() {
 export async function signOut(everywhere = false) {
   setFlag(true)
   await supabase.auth.signOut({ scope: everywhere ? "global" : "local" })
+  // En un dispositivo compartido no deben quedar restos de la sesión anterior.
+  try {
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith("libros-nota-borrador:")) sessionStorage.removeItem(k)
+    localStorage.removeItem("libros-viewer")
+  } catch {
+    // sin almacenamiento: nada que limpiar
+  }
 }
 
 /** Páginas que se pueden ver sin haber entrado (información legal y ayuda). */
