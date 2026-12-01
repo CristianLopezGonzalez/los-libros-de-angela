@@ -37,6 +37,15 @@ window.addEventListener("appinstalled", () => setState({ installEvent: null, ins
 /** iPhone y iPad: Apple no deja instalar con un botón; hay que explicar «Compartir › Añadir a pantalla de inicio». */
 export const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
 
+/**
+ * Samsung Internet instala las webs con un APK propio hecho para un Android antiguo, y Play Protect lo bloquea
+ * («Aplicación no segura bloqueada»). Ahí no se instala: se ofrece abrir la app en Chrome, que lo hace bien.
+ */
+export const isSamsungInternet = /SamsungBrowser/i.test(navigator.userAgent)
+
+/** Enlace que abre esta misma página en Chrome (Android). */
+export const openInChromeUrl = () => `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`
+
 export const usePwa = () =>
   useSyncExternalStore(
     (l) => {
