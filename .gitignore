@@ -46,3 +46,6 @@ portadas-decoracion/
 .impeccable/
 skills-lock.json
 __pycache__/
+
+.vercel
+.env*
